@@ -1,8 +1,10 @@
 /* SARAYLI Корзина — localStorage + WhatsApp checkout
    v1.0 — без бэкенда, работает на статичном сайте (GitHub Pages) */
 
-const SARAYLI_PHONE = "77075061928";
-const SARAYLI_PHONE_PRETTY = "+7 707 506 19 28";
+const SARAYLI_PHONE = "77776833884";
+const SARAYLI_PHONE_PRETTY = "+7 777 683 38 84";
+const SARAYLI_PHONE2 = "77017366843";
+const SARAYLI_PHONE2_PRETTY = "+7 701 736 68 43";
 const CART_KEY = "sarayli_cart_v1";
 
 function fmtPrice(n) {
@@ -133,6 +135,7 @@ function renderCartPage() {
     <button onclick="checkoutViaWhatsApp()" class="w-full bg-[#25D366] text-white font-bold py-4 rounded-2xl text-lg">Оформить через WhatsApp</button>
     <button onclick="document.getElementById('lead-form').scrollIntoView({behavior:'smooth'})" class="w-full bg-[#f97316] text-black font-bold py-4 rounded-2xl text-lg">Оставить заявку</button>
     <a href="tel:+${SARAYLI_PHONE}" class="block text-center w-full border border-white/30 py-4 rounded-2xl font-bold">${SARAYLI_PHONE_PRETTY}</a>
+    <a href="tel:+${SARAYLI_PHONE2}" class="block text-center w-full border border-white/30 py-4 rounded-2xl font-bold">${SARAYLI_PHONE2_PRETTY}</a>
   </div>`;
   root.innerHTML = html;
 }
