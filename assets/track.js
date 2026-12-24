@@ -8,7 +8,9 @@
     ADS_LABEL_PHONE: '',   // метка конверсии «Клик телефон»
     ADS_LABEL_LEAD: '',    // метка конверсии «Заявка с сайта»
     META_PIXEL_ID: '',     // напр. '123456789012345'
-    YM_ID: 107051685       // Яндекс Метрика sarayli.kz
+    YM_ID: 107051685,      // Яндекс Метрика sarayli.kz
+    NOTIFY_EMAIL: 'r.tabarikov@outlook.com', // копия обращений в WhatsApp
+    ORDER_PHONES: { '77776833884': '+7 777 683 38 84', '77017366843': '+7 701 736 68 43' }
   };
 
   window.dataLayer = window.dataLayer || [];
@@ -66,19 +68,45 @@
   }
   window.saraylyTrack = track;
 
+  // Копия обращения на почту: клиент нажал WhatsApp на номер для заказов
+  function notifyWhatsApp(url) {
+    try {
+      var u = new URL(url, location.href);
+      var phone = CFG.ORDER_PHONES[u.pathname.replace(/\D/g, '')];
+      if (!CFG.NOTIFY_EMAIL || !phone) return;
+      var text = u.searchParams.get('text') || '';
+      var key = 'wa_mail|' + phone + '|' + text;
+      try { // одно письмо на одинаковое обращение за 10 минут
+        if (Date.now() - Number(sessionStorage.getItem(key) || 0) < 600000) return;
+        sessionStorage.setItem(key, String(Date.now()));
+      } catch (e) {}
+      var fd = new FormData();
+      fd.append('_subject', 'WhatsApp ' + phone + ': обращение с sarayli.kz');
+      fd.append('_template', 'table');
+      fd.append('_captcha', 'false');
+      fd.append('Кому', phone);
+      fd.append('Текст в WhatsApp', text || '(пусто)');
+      fd.append('Страница', location.href.split('?')[0]);
+      fd.append('Время', new Date().toLocaleString('ru-RU', { timeZone: 'Asia/Almaty' }) + ' (Астана)');
+      fetch('https://formsubmit.co/ajax/' + CFG.NOTIFY_EMAIL, {
+        method: 'POST', headers: { Accept: 'application/json' }, body: fd, keepalive: true
+      }).catch(function () {});
+    } catch (err) {}
+  }
+
   // Клики по ссылкам WhatsApp и телефона
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
     var h = a.getAttribute('href') || '';
-    if (/wa\.me|api\.whatsapp\.com|whatsapp:/i.test(h)) track('whatsapp_click', a.textContent.trim().slice(0, 60));
+    if (/wa\.me|api\.whatsapp\.com|whatsapp:/i.test(h)) { track('whatsapp_click', a.textContent.trim().slice(0, 60)); notifyWhatsApp(a.href); }
     else if (/^tel:/i.test(h)) track('phone_click', h.replace('tel:', ''));
   }, true);
 
   // WhatsApp, открытый из корзины через window.open
   var _open = window.open;
   window.open = function (url) {
-    try { if (/wa\.me|whatsapp/i.test(String(url))) track('whatsapp_click', 'cart'); } catch (err) {}
+    try { if (/wa\.me|whatsapp/i.test(String(url))) { track('whatsapp_click', 'cart'); notifyWhatsApp(url); } } catch (err) {}
     return _open.apply(window, arguments);
   };
 

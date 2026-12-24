@@ -66,7 +66,7 @@ function updateCartBadge() {
   });
 }
 
-function checkoutViaWhatsApp() {
+function checkoutViaWhatsApp(phone) {
   const cart = getCart();
   if (cart.length === 0) { alert('Корзина пуста'); return; }
   let msg = "Здравствуйте! Хочу оформить заказ на sarayli.kz:%0A%0A";
@@ -77,7 +77,7 @@ function checkoutViaWhatsApp() {
   try { if (typeof fbq === 'function') fbq('track', 'InitiateCheckout', {value: cartTotal(), currency:'KZT', num_items: cartCount()}); } catch(e){}
   try { if (typeof ttq === 'object') ttq.track('InitiateCheckout', {value: cartTotal(), currency:'KZT'}); } catch(e){}
   try { if (typeof gtag === 'function') gtag('event','begin_checkout',{currency:'KZT', value: cartTotal()}); } catch(e){}
-  window.open("https://wa.me/"+SARAYLI_PHONE+"?text="+msg, "_blank");
+  window.open("https://wa.me/"+(phone || SARAYLI_PHONE)+"?text="+msg, "_blank");
 }
 
 function buyNowWhatsApp(name, price) {
@@ -132,7 +132,8 @@ function renderCartPage() {
     <div class="flex justify-between text-2xl"><span class="text-white/70">Итого:</span><span class="accent font-bold">${fmtPrice(cartTotal())}</span></div>
   </div>
   <div class="space-y-3">
-    <button onclick="checkoutViaWhatsApp()" class="w-full bg-[#25D366] text-white font-bold py-4 rounded-2xl text-lg">Оформить через WhatsApp</button>
+    <button onclick="checkoutViaWhatsApp('${SARAYLI_PHONE}')" class="w-full bg-[#25D366] text-white font-bold py-4 rounded-2xl text-lg">WhatsApp ${SARAYLI_PHONE_PRETTY}</button>
+    <button onclick="checkoutViaWhatsApp('${SARAYLI_PHONE2}')" class="w-full bg-[#25D366] text-white font-bold py-4 rounded-2xl text-lg">WhatsApp ${SARAYLI_PHONE2_PRETTY}</button>
     <button onclick="document.getElementById('lead-form').scrollIntoView({behavior:'smooth'})" class="w-full bg-[#f97316] text-black font-bold py-4 rounded-2xl text-lg">Оставить заявку</button>
     <a href="tel:+${SARAYLI_PHONE}" class="block text-center w-full border border-white/30 py-4 rounded-2xl font-bold">${SARAYLI_PHONE_PRETTY}</a>
     <a href="tel:+${SARAYLI_PHONE2}" class="block text-center w-full border border-white/30 py-4 rounded-2xl font-bold">${SARAYLI_PHONE2_PRETTY}</a>
